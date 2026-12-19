@@ -1,77 +1,338 @@
-# ApplyTrack
+# ApplyTrack – Internship Application Tracker
 
-ApplyTrack has a responsive React/Vite frontend connected to its Express/MongoDB API. Applications shown on the dashboard are loaded from the database.
+**A MERN Stack application to manage, organize and track internship and job applications.**
 
-## Frontend
+ApplyTrack helps students keep track of their job and internship applications in one place. Users can add application details, monitor application statuses, manage follow-up reminders, and view application statistics through an interactive dashboard.
 
-Start the frontend with `npm run dev` and build it with `npm run build`.
+## Features
 
-- `index.html` — document metadata, ApplyTrack browser title, briefcase favicon reference, and React mount element.
-- `public/favicon.svg` — briefcase browser-tab icon in the ApplyTrack palette.
-- `src/App.jsx` — routed Applications and Insights pages and shared React state. `useEffect` loads records from the API when the page opens and when search/status filters change; `useState` tracks records, loading, errors, and modal state; `useMemo` sorts the visible records. Statistics are calculated from the full API result, not only the filtered table.
-- `src/App.css` — dashboard layout, responsive component styles, and modal styling.
-- `src/index.css` — global reset, shared color tokens, typography, and focus styles. Palette: `#FBEBDA`, `#C092AD`, and `#92745B`.
-- `src/main.jsx` — loads global styles and mounts the app inside React Router's `BrowserRouter` for browser-history navigation.
-- `src/components/Sidebar.jsx` — brand, workspace identity, and route-aware Applications and Insights navigation.
-- `src/components/DashboardHeader.jsx` — current-route breadcrumb; search and add controls appear on the Applications page.
-- `src/components/StatCard.jsx` — reusable application statistic card.
-- `src/components/InsightsCharts.jsx` — Recharts status donut and weekly application bar chart derived from all loaded database records.
-- `src/components/ApplicationsTable.jsx` — application table with server-side status filtering, recent/earlier sorting, loading feedback, and delete controls; rows become labeled cards on tablet and mobile widths.
-- `src/components/UpcomingReminders.jsx` — highlights saved next steps due today or within seven days.
-- `src/components/StatusBadge.jsx` — status-colored selector that saves status changes through the update API.
-- `src/components/AddApplicationModal.jsx` — validated add form with a saving indicator and API error feedback.
-- `src/components/EditApplicationDetailsModal.jsx` — edits an application's job link, note, next step, and reminder date through the existing PUT route.
-- `src/components/DeleteApplicationDialog.jsx` — styled Yes/No confirmation before an application is deleted.
-- `src/services/apiClient.js` — shared Axios client, API URL configuration, timeout, and readable network/server errors.
-- `src/services/applicationsApi.js` — functions for listing, creating, updating, and deleting applications using the existing backend routes; converts MongoDB `_id` into the frontend's `id`.
+- **Dashboard:** View application statistics and insights.
+- **Application Management:** Add, view, edit and delete applications.
+- **Status Tracking:** Track applications through Applied, Assessment, Interview, Offer and Rejected stages.
+- **Search:** Search applications by company, role and location.
+- **Filtering:** Filter applications by their current status.
+- **Sorting:** Organize applications by recent or earlier application dates.
+- **Upcoming Reminders:** View follow-up tasks due today or within the next seven days.
+- **Application Insights:** Visualize application status distribution and weekly application activity.
+- **Form Validation:** Validate required fields, dates and job links.
+- **Responsive Design:** Use the dashboard on desktop, tablet and mobile devices.
 
-Set `VITE_API_URL` in a frontend `.env` file to override the API base URL (default: `http://localhost:5000/api`). The value should include `/api`. The frontend calls `GET /applications` with optional `search` and `status` query parameters, `POST /applications`, `PUT /applications/:id`, and `DELETE /applications/:id`. Create and edit operations only update the UI after the API responds successfully. A status change reloads the page after the PUT succeeds, so the refreshed dashboard reads the saved status from MongoDB. If the API is unavailable, the dashboard shows an error rather than replacing database records with sample data.
+## Technology Stack
 
-The browser routes are `/`, `/applications`, and `/insights`. The home route and unknown paths redirect to `/insights`, making Insights the first page when the app opens at its root URL. `/applications` shows only the searchable application table, and `/insights` shows the four database-derived statistic cards, a status breakdown, and applications by week for the last eight weeks. Refreshing an explicit route such as `/applications` keeps that route. When deploying, configure the web host to serve `index.html` for these client-side routes so direct URL visits and refreshes work.
+| Technology | Purpose |
+|---|---|
+| React.js | Frontend development |
+| Vite | Frontend development server and build tool |
+| JavaScript | Application logic |
+| CSS | Responsive UI styling |
+| Node.js | Backend runtime |
+| Express.js | REST API development |
+| MongoDB | Database |
+| Mongoose | MongoDB object modelling |
+| Axios | Frontend-backend communication |
+| React Router | Client-side navigation |
+| Recharts | Dashboard charts |
+| Lucide React | Icons |
+| Git and GitHub | Version control |
 
-## Backend
+## Application Architecture
 
-The Express/MongoDB API is implemented in the `server/` directory using MVC (models hold data rules, controllers implement request behavior, and routes map URLs to controller functions).
+ApplyTrack follows a client-server architecture.
 
-## Backend setup
+```text
+          REACT FRONTEND
+             (Vite)
+                |
+                |
+          Axios Requests
+                |
+                v
+       NODE.JS + EXPRESS
+           REST APIs
+                |
+                v
+          MONGOOSE
+                |
+                v
+            MONGODB
+```
 
-1. Install the backend packages: `npm install --prefix server`
-2. Copy `server/.env.example` to `server/.env`.
-3. Set `MONGODB_URI` in `server/.env` to your MongoDB connection string. The example uses a local MongoDB database.
-4. Start the API: `npm run dev --prefix server` (or `npm start --prefix server`).
-5. The API listens on port `5000` by default. Change `PORT` or `CLIENT_ORIGIN` in `server/.env` if needed.
+### Project Structure
 
-Never commit `server/.env`; it may contain database credentials. `.env.example` contains safe configuration names and defaults only.
+```text
+ApplyTrack/
+│
+├── public/
+│
+├── src/
+│   ├── components/
+│   ├── constants/
+│   ├── hooks/
+│   ├── services/
+│   ├── App.jsx
+│   ├── App.css
+│   ├── index.css
+│   └── main.jsx
+│
+├── server/
+│   ├── config/
+│   ├── controllers/
+│   ├── middleware/
+│   ├── models/
+│   ├── routes/
+│   ├── tests/
+│   ├── .env.example
+│   ├── app.js
+│   ├── server.js
+│   └── package.json
+│
+├── .gitignore
+├── index.html
+├── package.json
+└── README.md
+```
 
-## API endpoints
+### Architecture Explanation
 
-All API routes start with `/api`.
+**Frontend (`src/`)**
+- `components/` – Reusable UI components, forms, dialogs and dashboard elements.
+- `services/` – Axios configuration and API communication.
+- `hooks/` – Reusable React hooks.
+- `constants/` – Application status constants.
+- `App.jsx` – Main application and page-level state management.
 
-| Method | Endpoint | Purpose |
-| --- | --- | --- |
-| GET | `/api/health` | Check whether the API process is responding. |
-| POST | `/api/applications` | Create an application. |
-| GET | `/api/applications` | List applications; optional `search` and `status` query filters. |
-| PUT | `/api/applications/:id` | Update one or more application fields. |
-| DELETE | `/api/applications/:id` | Delete an application. |
+**Backend (`server/`)**
+- `config/` – MongoDB connection configuration.
+- `controllers/` – Application business logic and API handling.
+- `models/` – Mongoose database schemas and validation.
+- `routes/` – Express API routes.
+- `middleware/` – Error handling and request processing.
+- `tests/` – Backend API tests.
 
-Example list filters: `/api/applications?search=designer&status=Interview`. Search checks company, role, and location. Supported statuses are `Applied`, `Assessment`, `Interview`, `Offer`, and `Rejected`; types are `Internship`, `Full-time`, `Part-time`, and `Contract`.
+## Installation and Setup
 
-Send JSON for create and update requests. Create requires `company`, `role`, `type`, `status`, and `appliedAt`; `location`, `jobLink`, `notes`, `nextStep`, and `nextStepAt` are optional. `jobLink` must be a valid HTTP(S) URL when provided; `nextStepAt` must be a valid date. Update accepts any non-empty subset of editable fields, including job details and reminder fields. Successful list responses have `{ "data": [], "count": 0 }`; one-record responses have a `data` object. Errors return a JSON `error` and, for model validation, `details`.
+### Prerequisites
 
-## Backend file guide
+Install the following:
 
-- `server/package.json` — backend-only dependencies and start, development, and test commands; separate from frontend dependencies.
-- `server/server.js` — loads the private environment file, connects to MongoDB, and starts listening only after a successful connection.
-- `server/app.js` — configures JSON parsing, CORS, the health route, API routes, and shared error handling. `createApp` accepts a model so route behavior can be tested independently.
-- `server/config/db.js` — validates that a MongoDB URI is configured and opens the Mongoose connection.
-- `server/models/Application.js` — defines the MongoDB document shape, including optional job links, notes, next steps, and reminder dates, required fields, string trimming, allowed types/statuses, and automatic timestamps.
-- `server/controllers/applicationController.js` — validates request input and implements create, list/search/filter, update, and delete behavior.
-- `server/routes/applicationRoutes.js` — maps HTTP methods and URL paths to controller functions.
-- `server/middleware/errorHandler.js` — formats malformed JSON, validation failures, invalid ids, unknown routes, and unexpected errors into JSON responses.
-- `server/.env.example` — safe template for local environment variables; copy it to `.env` and add a real connection URI there.
-- `server/tests/applicationApi.test.js` — HTTP tests for the API using an in-memory model, so endpoint behavior can be tested without MongoDB credentials.
+- Node.js and npm.
+- MongoDB Community Server or an accessible MongoDB database.
+- Git.
+- Visual Studio Code (recommended).
 
-## Tests
+MongoDB Compass is optional and can be used to inspect database records.
 
-Run API tests with `npm test --prefix server`. They use a small in-memory model and do not require MongoDB to be running. Run `npm run build` to build the Vite frontend.
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/manojkapal3/ApplyTrack.git
+```
+
+Navigate into the project:
+
+```bash
+cd ApplyTrack
+```
+
+### 2. Install frontend dependencies
+
+```bash
+npm install
+```
+
+### 3. Install backend dependencies
+
+```bash
+npm install --prefix server
+```
+
+### 4. Configure environment variables
+
+Create your backend environment file by copying the example.
+
+In Windows PowerShell:
+
+```powershell
+Copy-Item server/.env.example server/.env
+```
+
+Open `server/.env` and configure:
+
+```env
+PORT=5000
+MONGODB_URI=mongodb://127.0.0.1:27017/applytrack
+CLIENT_ORIGIN=http://localhost:5173
+```
+
+Make sure your MongoDB service is running before starting the backend.
+
+**Important:** Never upload your actual `.env` file, database credentials or private secrets to GitHub.
+
+### 5. Run the backend
+
+Open a terminal in the project root:
+
+```bash
+npm run dev --prefix server
+```
+
+The backend will run at:
+
+```text
+http://localhost:5000
+```
+
+### 6. Run the frontend
+
+Open another terminal in the project root:
+
+```bash
+npm run dev
+```
+
+Open the application in your browser:
+
+```text
+http://localhost:5173
+```
+
+## API Documentation
+
+All API endpoints are prefixed with `/api`.
+
+| HTTP Method | Endpoint | Description |
+|---|---|---|
+| GET | `/api/health` | Check API availability |
+| POST | `/api/applications` | Create an application |
+| GET | `/api/applications` | Retrieve applications |
+| PUT | `/api/applications/:id` | Update an application |
+| DELETE | `/api/applications/:id` | Delete an application |
+
+### Search and Filtering
+
+The GET applications endpoint supports optional query parameters.
+
+Example:
+
+```text
+/api/applications?search=designer&status=Interview
+```
+
+Search checks company name, role and location.
+
+### Application Fields
+
+Required fields:
+- Company
+- Role
+- Application type
+- Application status
+- Application date
+
+Optional fields:
+- Location
+- Job link
+- Notes
+- Next step
+- Reminder date
+
+The API validates user input and returns appropriate HTTP status codes and error messages.
+
+## Testing and Quality Checks
+
+The following checks were performed during development:
+
+| Check | Result |
+|---|---|
+| Backend API tests | 9/9 passed |
+| Frontend production build | Passed |
+| ESLint checks | Passed with zero warnings |
+| MongoDB connection | Successfully verified locally |
+| CRUD operations | Manually verified |
+| Search and filtering | Manually verified |
+| Dashboard statistics | Manually verified |
+| MongoDB document operations | Verified using MongoDB Compass |
+
+### Run the tests
+
+Backend tests:
+
+```bash
+npm test --prefix server
+```
+
+Frontend production build:
+
+```bash
+npm run build
+```
+
+Lint checks:
+
+```bash
+npm run lint
+```
+
+**Testing note:** The backend automated API tests use an in-memory model. MongoDB connectivity and database operations were also verified separately using the local MongoDB instance.
+
+## Screenshots and Demonstration
+
+Screenshots of the actual application will be included in the repository under:
+
+```text
+docs/
+└── screenshots/
+    ├── insights-dashboard.png
+    ├── applications-page.png
+    ├── add-application.png
+    └── edit-application.png
+```
+
+A short application demonstration can also be added here.
+
+## AI Development Experience – Code0
+
+Code0 VS Code Extension by Frigga Labs was used as an AI development assistant during this project.
+
+It helped with project understanding, planning, implementation, debugging, code review and testing.
+
+### Development Activities Using Code0
+
+| Activity | How Code0 Helped | Independent Verification |
+|---|---|---|
+| Project Planning | Assisted with understanding requirements, application architecture and development tasks. | Reviewed the proposed architecture and folder structure. |
+| Backend Development | Assisted with Express APIs, Mongoose models, controllers, routes and validation. | Tested API operations and verified MongoDB connectivity. |
+| Frontend Development | Assisted with React components, dashboard UI, forms and reusable components. | Manually tested application workflows and navigation. |
+| Frontend-Backend Integration | Assisted with Axios integration and connecting React components to backend APIs. | Verified Create, Read, Update, Delete, search and filtering operations. |
+| Code Review and Testing | Assisted with identifying validation, accessibility and code-quality improvements and creating additional tests. | Independently reviewed changes and ran backend tests, production build and lint checks. |
+
+**My approach to AI-assisted development:** Code0 was used as a development assistant rather than a replacement for understanding the code. I reviewed the generated changes, executed the application, tested important workflows and investigated reported issues.
+
+## Known Limitations
+
+- The current application does not implement user registration, login or per-user authorization.
+- Application records are managed through the local development database.
+- The automated backend tests use an in-memory model rather than a live MongoDB server.
+- A separate frontend automated test suite has not been configured.
+- The application has not been prepared for public production deployment.
+
+The current version is intended as a local development and internship assessment project. Authentication and authorization are required before exposing the API to untrusted users.
+
+## Future Improvements
+
+- User registration and authentication.
+- Individual user application management.
+- Export application records to CSV.
+- Additional dashboard analytics.
+- Automated frontend testing.
+- Secure cloud deployment.
+
+## Repository
+
+GitHub: https://github.com/manojkapal3/ApplyTrack
+
+---
+
+**Developed by:** Manoj Kapal  
+**Project:** ApplyTrack – Internship Application Tracker  
+**Technology:** MongoDB, Express.js, React.js and Node.js
